@@ -29,7 +29,14 @@ switch host=`hostname`:
 
 # Switch to the current system configuration on darwin
 switch-darwin host=`hostname`:
-  sudo darwin-rebuild switch --flake .#{{host}}
+    #!/usr/bin/env bash
+    set -e
+    local_module="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/bryan-work-mac.nix"
+    if [[ "{{host}}" == bryan-work-mac && -f "$local_module" ]]; then
+        sudo env DOTFILES_WORK_MAC_MODULE="$local_module" darwin-rebuild switch --flake ".#{{host}}" --impure
+    else
+        sudo darwin-rebuild switch --flake ".#{{host}}"
+    fi
 
 # Setup as new boost config for the current system configuration
 boot host=`hostname`:

@@ -1,14 +1,23 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  # Allow using flakes
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
+  nix.settings = lib.mkMerge [
+    {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+    }
+    # Increase the download buffer to 500 MiB on Nix. Lix rejects this setting.
+    (lib.mkIf (config.nix.package.pname != "lix") {
+      download-buffer-size = 524288000;
+    })
   ];
-
-  # Increase the download buffer size to ~500 MiB, so improve update performance
-  nix.settings.download-buffer-size = 524288000;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

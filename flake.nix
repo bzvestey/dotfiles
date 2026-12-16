@@ -157,7 +157,34 @@
         ];
       };
 
-      checks.${darwinSystem}.darwin-configuration = self.darwinConfigurations.minastas-ai-mini.system;
+      checks.${darwinSystem} = {
+        darwin-configuration = self.darwinConfigurations.minastas-ai-mini.system;
+        work-mac-configuration = self.darwinConfigurations.bryan-work-mac.system;
+      };
+
+      darwinConfigurations.bryan-work-mac = nix-darwin.lib.darwinSystem {
+        system = darwinSystem;
+        specialArgs = { inherit inputs self; };
+        modules = [
+          {
+            nixpkgs.overlays = [
+              llm-agents.overlays.shared-nixpkgs
+              nix-darwin.overlays.default
+            ];
+          }
+          ./hosts/darwin-bryan-work-mac/default.nix
+          agenix.darwinModules.default
+          home-manager.darwinModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "backup";
+              extraSpecialArgs = { inherit inputs; };
+            };
+          }
+        ];
+      };
 
       # Expose the darwin configuration for standalone use
       darwinPackages.${darwinSystem} = self.darwinConfigurations.minastas-ai-mini.pkgs;
@@ -187,8 +214,7 @@
             zellij
 
             # AI tools
-            antigravity-cli
-            amp-cli
+            claude-code
           ];
           shellHook = ''
             echo "Welcome to your Nix development environment!"
@@ -215,8 +241,7 @@
             zellij
 
             # AI tools
-            antigravity-cli
-            amp-cli
+            claude-code
           ];
           shellHook = ''
             echo "Welcome to your macOS Nix development environment!"
