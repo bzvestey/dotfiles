@@ -21,6 +21,7 @@ in
     # Import core nix-darwin modules
     ../../modules/nix-darwin/core/settings.nix
     ../../modules/nix-darwin/core/users.nix
+    ./homebrew.nix
 
     # Include nix program configurations
     ../../modules/nix/programs/browsers.nix
