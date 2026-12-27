@@ -72,6 +72,25 @@
     "/dev/disk/by-uuid/f8c54aa1-9fa7-41ca-bc09-cacb852ad36b";
   networking.hostName = "framework16nix";
 
+  nixpkgs.overlays = [
+    (final: prev: {
+      # Devenv 2.4.0's Nix fork still uses the libgit2 1.x API.
+      devenv =
+        if prev.devenv.version == "2.4.0" then
+          prev.devenv.override {
+            nixVersions = prev.nixVersions // {
+              nixComponents_git = prev.nixVersions.nixComponents_git.overrideScope (
+                _: _: {
+                  inherit (final) libgit2;
+                }
+              );
+            };
+          }
+        else
+          prev.devenv;
+    })
+  ];
+
   fileSystems."${config.myConfig.user.home}/backup" = {
     device = "minastas-data.tailbc181.ts.net:/volume1/Backup";
     fsType = "nfs";
